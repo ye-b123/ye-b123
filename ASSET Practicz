@@ -1,0 +1,139 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNu03RBc1sciB2tylbi8nSL",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/ye-b123/ye-b123/blob/main/ASSET%20Practicz\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 5,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "U3uI-4cdn--D",
+        "outputId": "1062cab8-f34a-41e8-f0d1-bcfbd56a52ed"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "                                            original  \\\n",
+            "0  One side of the armed conflicts is composed ma...   \n",
+            "1  Jeddah is the principal gateway to Mecca, Isla...   \n",
+            "2  The Great Dark Spot is thought to represent a ...   \n",
+            "3  His next work, Saturday, follows an especially...   \n",
+            "4  The tarantula, the trickster character, spun a...   \n",
+            "\n",
+            "                                     simplifications  \n",
+            "0  [On one side of the conflicts are the Sudanese...  \n",
+            "1  [Muslims are required to visit Mecca once in t...  \n",
+            "2  [The dark spot on Ne;tune may be a hole in the...  \n",
+            "3  [Next Saturday is a presentation of a successf...  \n",
+            "4  [The tarantula spun a black cord and attached ...  \n",
+            "num_simplifications\n",
+            "10    359\n",
+            "Name: count, dtype: int64\n",
+            "10.0\n",
+            "                                              original  unique_simplifications\n",
+            "0    One side of the armed conflicts is composed ma...                      10\n",
+            "1    Jeddah is the principal gateway to Mecca, Isla...                      10\n",
+            "2    The Great Dark Spot is thought to represent a ...                      10\n",
+            "3    His next work, Saturday, follows an especially...                      10\n",
+            "4    The tarantula, the trickster character, spun a...                      10\n",
+            "..                                                 ...                     ...\n",
+            "354  Although the name suggests that they are locat...                      10\n",
+            "355  There he had one daughter, later baptized as M...                      10\n",
+            "356  During an interview, Edward Gorey mentioned th...                      10\n",
+            "357  The string can vibrate in different modes just...                      10\n",
+            "358  Gable also earned an Academy Award nomination ...                      10\n",
+            "\n",
+            "[359 rows x 2 columns]\n",
+            "                                              original  unique_simplifications\n",
+            "358  Gable also earned an Academy Award nomination ...                      10\n",
+            "0    One side of the armed conflicts is composed ma...                      10\n",
+            "1    Jeddah is the principal gateway to Mecca, Isla...                      10\n",
+            "2    The Great Dark Spot is thought to represent a ...                      10\n",
+            "3    His next work, Saturday, follows an especially...                      10\n",
+            "4    The tarantula, the trickster character, spun a...                      10\n",
+            "340  From 1900 to 1920 many new facilities were con...                      10\n",
+            "339  In the 5th century Slavs started to move into ...                      10\n",
+            "337  After a brief stand-off, the WWF cavalry turne...                      10\n",
+            "336  Meteora earned the band multiple awards and ho...                      10\n"
+          ]
+        }
+      ],
+      "source": [
+        "from datasets import load_dataset\n",
+        "import pandas as pd\n",
+        "\n",
+        "ds = load_dataset(\"facebook/asset\", \"simplification\")\n",
+        "\n",
+        "# Convert the 'test' split of the dataset to a pandas DataFrame\n",
+        "df = pd.DataFrame(ds['test'])\n",
+        "\n",
+        "# print(df.info())\n",
+        "print(df.head())\n",
+        "# print(df.tail())\n",
+        "# print(df.describe())\n",
+        "\n",
+        "# # Dynamically get the available splits to avoid KeyErrors\n",
+        "# available_splits = list(ds.keys())\n",
+        "\n",
+        "# split_data = pd.DataFrame({\n",
+        "#     \"split\": available_splits,\n",
+        "#     \"size\": [len(ds[split]) for split in available_splits]\n",
+        "# })\n",
+        "\n",
+        "# split_data[\"Percentage\"] = (\n",
+        "#     split_data[\"size\"] / split_data[\"size\"].sum()\n",
+        "# )\n",
+        "\n",
+        "# print(split_data)\n",
+        "\n",
+        "df[\"num_simplifications\"] = df[\"simplifications\"].apply(len)\n",
+        "print(df[\"num_simplifications\"].value_counts())\n",
+        "\n",
+        "#Average number of simplifications\n",
+        "print(df[\"num_simplifications\"].mean())\n",
+        "\n",
+        "#Unique simplifications\n",
+        "df[\"unique_simplifications\"] = df[\"simplifications\"].apply(lambda x: len(set(x)))\n",
+        "print(df[[\"original\", \"unique_simplifications\"]])\n",
+        "\n",
+        "#Sentences with greatest variation\n",
+        "df_sorted= df.sort_values(\n",
+        "    by= \"unique_simplifications\",\n",
+        "    ascending= False\n",
+        ")\n",
+        "\n",
+        "print(df_sorted[[\n",
+        "    \"original\", \"unique_simplifications\"\n",
+        "  ]].head(10))\n"
+      ]
+    }
+  ]
+}
